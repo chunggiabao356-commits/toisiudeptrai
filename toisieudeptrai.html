@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Một chút về bạn</title>
+<style>
+:root{
+  --ink:#3b2233;--muted:#8c6d7d;--accent:#ec5d8a;--accent2:#a77bf0;
+  --glass:rgba(255,255,255,.72);--field:rgba(255,255,255,.6);--line:rgba(236,93,138,.28);
+  --shadow:0 18px 50px rgba(236,93,138,.18);
+  --bg1:#ffe4ec;--bg2:#f3e8ff;--bg3:#e0f0ff;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ink:#f7e8f0;--muted:#c3a6b7;--accent:#f07ca3;--accent2:#b99bff;
+    --glass:rgba(40,28,40,.72);--field:rgba(0,0,0,.22);--line:rgba(240,124,163,.3);
+    --shadow:0 18px 50px rgba(0,0,0,.35);
+    --bg1:#2a1a2a;--bg2:#1f1d33;--bg3:#172335;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#f7e8f0;--muted:#c3a6b7;--accent:#f07ca3;--accent2:#b99bff;
+  --glass:rgba(40,28,40,.72);--field:rgba(0,0,0,.22);--line:rgba(240,124,163,.3);
+  --shadow:0 18px 50px rgba(0,0,0,.35);
+  --bg1:#2a1a2a;--bg2:#1f1d33;--bg3:#172335;color-scheme:dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0;min-height:100vh;overflow-x:hidden;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);
+  background:linear-gradient(160deg,var(--bg1),var(--bg2) 50%,var(--bg3));
+  background-attachment:fixed;
+}
+.hearts span{position:fixed;bottom:-40px;pointer-events:none;z-index:0;animation:float linear infinite}
+@keyframes float{to{transform:translateY(-110vh) rotate(40deg)}}
+.stage{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.card{
+  width:100%;max-width:480px;position:relative;z-index:1;
+  background:var(--glass);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);
+  padding:28px 22px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+.progress{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:24px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .5s ease}
+.step{display:none}
+.step.on{display:block;animation:rise .5s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.eyebrow{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 8px}
+h1{font-size:1.6rem;line-height:1.3;margin:0 0 8px}
+.lead{color:var(--muted);margin:0 0 6px}
+.q{font-size:1.2rem;font-weight:700;line-height:1.4;margin:0 0 18px}
+.center{text-align:center}
+input[type=text],input[type=date],textarea{
+  width:100%;font:inherit;font-size:1rem;color:var(--ink);background:var(--field);
+  border:2px solid var(--line);border-radius:16px;padding:14px 16px;outline:none;transition:border-color .2s;
+}
+input:focus,textarea:focus{border-color:var(--accent)}
+textarea{min-height:120px;resize:vertical}
+.err{color:var(--accent);font-size:.9rem;min-height:1.3em;margin:10px 0 0}
+.yn{position:relative;display:flex;gap:10px;align-items:center;min-height:130px;justify-content:center}
+.nav{display:flex;gap:10px;margin-top:20px}
+button{font:inherit;font-weight:700;border:0;cursor:pointer;border-radius:999px;padding:13px 22px;transition:transform .15s,opacity .2s}
+button:hover{transform:translateY(-1px)}
+button:disabled{opacity:.5;cursor:default;transform:none}
+.primary{flex:1;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 10px 24px rgba(236,93,138,.35)}
+.ghost{background:transparent;color:var(--accent);border:2px solid var(--line)}
+.runaway{position:fixed;white-space:nowrap;z-index:20;transition:left .4s ease,top .4s ease,opacity 1.8s ease}
+.big{font-size:3.4rem;text-align:center;margin:4px 0 6px;animation:pop .8s ease both}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+.summary{white-space:pre-wrap;background:var(--field);border:2px dashed var(--line);border-radius:16px;padding:14px;font-size:.95rem;line-height:1.6;margin:16px 0}
+.confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:5;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="hearts" id="hearts" aria-hidden="true"></div>
+
+<main class="stage">
+  <div class="card">
+    <div class="progress"><i id="bar"></i></div>
+    <div id="steps"></div>
+    <div class="nav" id="nav">
+      <button class="ghost" id="back" type="button">Quay lại</button>
+      <button class="primary" id="next" type="button">Tiếp</button>
+    </div>
+  </div>
+</main>
+
+<script>
+const QUESTIONS = [
+  { id: 'q1', type: 'text', text: 'Họ và tên của cậu là gì? 🪪' },
+  { id: 'q2', type: 'date', text: 'Ngày tháng năm sinh của cậu? 🎂' },
+  { id: 'q3', type: 'area', text: 'Cậu nghĩ sao về tớ? 💭', placeholder: 'Nói thật lòng nha...' },
+  { id: 'q4', type: 'area', text: 'Góp ý cho tớ nhé, nói thật lòng cũng được 🌱', placeholder: 'Tớ nên làm gì khác đi?' },
+  { id: 'q5', type: 'yesno', text: 'Mình tìm hiểu nhau nha? 🥺' }
+];
+
+const total = QUESTIONS.length + 2; // mở đầu + các câu hỏi + kết quả
+const values = {};
+let cur = 0;
+let busy = false;
+let dbPromise = null;
+
+const $ = (id) => document.getElementById(id);
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const k in attrs) {
+    if (k === 'class') n.className = attrs[k];
+    else if (k === 'text') n.textContent = attrs[k];
+    else n.setAttribute(k, attrs[k]);
+  }
+  kids.forEach(k => n.append(k));
+  return n;
+}
+
+// Dựng các bước
+const steps = $('steps');
+steps.append(el('section', { class: 'step', 'data-i': '0' },
+  el('p', { class: 'eyebrow', text: 'Xin chào 👋' }),
+  el('h1', { text: 'Một chút về bạn nha' }),
+  el('p', { class: 'lead', text: 'Nghiêm túc mà không áp lực đâu nha, trả lời sao tui cũng nhận hết 😂' })
+));
+
+QUESTIONS.forEach((q, idx) => {
+  const sec = el('section', { class: 'step', 'data-i': String(idx + 1) });
+  sec.append(
+    el('p', { class: 'eyebrow', text: `Câu ${idx + 1} / ${QUESTIONS.length}` }),
+    el('p', { class: 'q', text: q.text })
+  );
+  if (q.type === 'text') {
+    sec.append(el('input', { type: 'text', maxlength: '80', placeholder: q.placeholder, 'data-q': q.id }));
+  } else if (q.type === 'date') {
+    sec.append(el('input', { type: 'date', 'data-q': q.id, max: new Date().toISOString().slice(0, 10) }));
+  } else if (q.type === 'area') {
+    sec.append(el('textarea', { maxlength: '500', placeholder: q.placeholder, 'data-q': q.id }));
+  } else if (q.type === 'yesno') {
+    sec.append(el('div', { class: 'yn' },
+      el('button', { class: 'ghost', id: 'noBtn', type: 'button', text: 'Không' }),
+      el('button', { class: 'primary', id: 'yesBtn', type: 'button', text: 'Có' })
+    ));
+  }
+  sec.append(el('p', { class: 'err' }));
+  steps.append(sec);
+});
+
+steps.append(el('section', { class: 'step', 'data-i': String(total - 1) },
+  el('p', { class: 'big', text: '💖' }),
+  el('h1', { class: 'center', text: 'Cảm ơn chị nha!' }),
+  el('p', { class: 'lead center', id: 'status' }),
+  el('div', { class: 'summary', id: 'summary' }),
+  el('div', { class: 'nav', id: 'copyWrap' },
+    el('button', { class: 'primary', id: 'copy', type: 'button', text: 'Sao chép tin nhắn' }))
+));
+
+// Hiệu ứng nền
+(function decorate() {
+  const box = $('hearts');
+  const sym = ['♥', '✿', '♡', '❀'];
+  for (let i = 0; i < 14; i++) {
+    const s = el('span', { text: sym[i % sym.length] });
+    s.style.left = (Math.random() * 100) + 'vw';
+    s.style.fontSize = (12 + Math.random() * 18) + 'px';
+    s.style.color = i % 2 ? 'var(--accent)' : 'var(--accent2)';
+    s.style.animationDuration = (10 + Math.random() * 12) + 's';
+    s.style.animationDelay = (-Math.random() * 20) + 's';
+    box.append(s);
+  }
+})();
+
+// Điều hướng
+function readValue(q) {
+  const node = document.querySelector(`[data-q="${q.id}"]`);
+  return node ? node.value.trim() : '';
+}
+
+function show(i) {
+  cur = i;
+  document.querySelectorAll('.step').forEach(s => s.classList.toggle('on', Number(s.dataset.i) === i));
+  $('bar').style.width = (i / (total - 1) * 100) + '%';
+  const onResult = i === total - 1;
+  const isYesNo = i >= 1 && i <= QUESTIONS.length && QUESTIONS[i - 1].type === 'yesno';
+  $('nav').hidden = onResult;
+  $('back').hidden = i === 0;
+  $('next').hidden = isYesNo; // câu Có/Không dùng hai nút riêng
+  const no = $('noBtn');
+  if (no && no.classList.contains('runaway')) no.hidden = i !== 5;
+  $('next').textContent = i === 0 ? 'Bắt đầu ✨' : 'Tiếp';
+  window.scrollTo({ top: 0 });
+}
+
+function next() {
+  if (cur >= 1 && cur <= QUESTIONS.length) {
+    const q = QUESTIONS[cur - 1];
+    const v = readValue(q);
+    const err = document.querySelector(`.step[data-i="${cur}"] .err`);
+    if (!v) {
+      err.textContent = q.type === 'date'
+        ? 'Chọn ngày sinh giúp tớ nha 🎂'
+        : 'Điền giúp tớ một chút nha 🥺';
+      return;
+    }
+    values[q.id] = v;
+  }
+  show(cur + 1);
+}
+
+function getDb() {
+  if (!dbPromise) {
+    dbPromise = (async () => {
+      try {
+        const c = window.claude;
+        if (!c || typeof c.use !== 'function') return null;
+        return (await c.use('db')) || null;
+      } catch (e) { return null; }
+    })();
+  }
+  return dbPromise;
+}
+
+function fmtDate(s) {
+  const [y, m, d] = s.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+function buildMessage() {
+  const v = values;
+  return [
+    `Họ và tên: ${v.q1}`,
+    `Ngày sinh: ${fmtDate(v.q2)}`,
+    `Cậu nghĩ sao về tớ: ${v.q3}`,
+    `Góp ý cho tớ: ${v.q4}`,
+    `Mình tìm hiểu nhau: ${v.q5}`
+  ].join('\n');
+}
+
+async function finish() {
+  const text = buildMessage();
+  const data = { answers: { ...values }, createdAt: new Date().toISOString() };
+  let saved = false;
+  try {
+    const db = await getDb();
+    if (db) {
+      await db.collection('answers').add(data);
+      saved = true;
+    }
+  } catch (e) {
+    saved = false;
+  }
+  $('status').textContent = saved
+    ? 'Tớ nhận được rồi, cảm ơn cậu đã dành thời gian nha 💕'
+    : 'Xong rồi nè! Cậu copy đoạn dưới rồi gửi lại cho tớ nha 💌';
+  $('summary').textContent = text;
+  $('copyWrap').hidden = saved;
+  celebrate();
+}
+
+async function submitYes() {
+  if (busy) return;
+  busy = true;
+  values.q5 = 'Có';
+  show(total - 1);
+  await finish();
+  busy = false;
+}
+
+const NO_MESSAGES = [
+  'Ơ, nút Không chạy rồi kìa 😜',
+  'Chắc chưa? 🥺',
+  'Thôi nào, bấm lại thử xem 🙈',
+  'Gần biến mất rồi đó 😏',
+  'Bye bye nút Không 👋'
+];
+
+// Nút Không: mỗi lần bấm nhảy sang chỗ khác, bấm đủ 5 lần thì mờ dần rồi biến mất
+function runAway(btn) {
+  if (btn.dataset.fading) return;
+  const count = Number(btn.dataset.count || 0) + 1;
+  btn.dataset.count = String(count);
+  const err = document.querySelector('.step[data-i="5"] .err');
+  if (err) err.textContent = NO_MESSAGES[count - 1];
+
+  // Lần đầu: đưa nút ra khỏi thẻ để nó chạy khắp màn hình
+  if (!btn.classList.contains('runaway')) {
+    const r = btn.getBoundingClientRect();
+    document.body.append(btn);
+    btn.classList.add('runaway');
+    btn.style.left = r.left + 'px';
+    btn.style.top = r.top + 'px';
+    void btn.offsetWidth;
+  }
+
+  // Nhảy đến một chỗ ngẫu nhiên trên màn hình, cách nút Có một khoảng
+  const yes = $('yesBtn').getBoundingClientRect();
+  let spot = null;
+  for (let t = 0; t < 40 && !spot; t++) {
+    const x = 8 + Math.random() * Math.max(0, window.innerWidth - btn.offsetWidth - 16);
+    const y = 8 + Math.random() * Math.max(0, window.innerHeight - btn.offsetHeight - 16);
+    const far = x + btn.offsetWidth < yes.left - 90 || x > yes.right + 90 ||
+                y + btn.offsetHeight < yes.top - 90 || y > yes.bottom + 90;
+    if (far) spot = { x, y };
+  }
+  if (!spot) spot = { x: 8, y: 8 };
+  btn.style.left = spot.x + 'px';
+  btn.style.top = spot.y + 'px';
+
+  if (count >= 5) {
+    btn.dataset.fading = '1';
+    setTimeout(() => { btn.style.opacity = '0'; }, 500);
+    setTimeout(() => btn.remove(), 2400);
+  }
+}
+
+function celebrate() {
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const colors = ['#ec5d8a', '#a77bf0', '#ffb3c7', '#ffd166', '#7bdff2'];
+  for (let i = 0; i < 60; i++) {
+    const p = el('i', { class: 'confetti' });
+    p.style.left = (Math.random() * 100) + 'vw';
+    p.style.background = colors[i % colors.length];
+    p.style.animationDuration = (2 + Math.random() * 2.5) + 's';
+    p.style.animationDelay = (Math.random() * 0.6) + 's';
+    document.body.append(p);
+    setTimeout(() => p.remove(), 5500);
+  }
+}
+
+// Sự kiện
+$('next').addEventListener('click', next);
+$('back').addEventListener('click', () => { if (cur > 0) show(cur - 1); });
+$('yesBtn').addEventListener('click', submitYes);
+$('noBtn').addEventListener('click', () => runAway($('noBtn')));
+$('copy').addEventListener('click', async () => {
+  const text = $('summary').textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (e) {
+    const t = el('textarea', { readonly: '' });
+    t.value = text;
+    document.body.append(t);
+    t.select();
+    document.execCommand('copy');
+    t.remove();
+  }
+  $('copy').textContent = 'Đã sao chép ✓';
+});
+
+document.addEventListener('input', (e) => {
+  if (e.target.matches('input, textarea')) {
+    const err = e.target.closest('.step')?.querySelector('.err');
+    if (err) err.textContent = '';
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.matches('input[type=text]')) {
+    e.preventDefault();
+    next();
+  }
+});
+
+show(0);
+</script>
+</body>
+</html>
